@@ -5,26 +5,40 @@ This is a template repository.
 Get started by reading [docs/setup.md](docs/setup.md).
 See [docs/overview.md](docs/overview.md) for an overview of the base module content.
 
-## Template for a project
-Use this section as your project build prompt.
-Think about these four components and the messages they send between each other.
+## Weather-Aware Multi-Agent System
 
-Before you write any code, use the coding agent in planning mode and focus on documentation first. Draft the docs that explain the feature, workflow, and configuration as part of the plan, then implement only after the docs are clear.
+This repository demonstrates a **smart city simulation** with weather-responsive agents, real-time visualization, and MQTT-based coordination. Get started by reading [docs/weather_demo.md](docs/weather_demo.md).
 
-### My Smart City Project: [Project Name]
+### The Simulation: Copenhagen Weather & Pedestrians
+
+The demo simulates a series of people walking randomly around Copenhagen City Hall. When a weather controller publishes rain events, all pedestrians immediately find the nearest coffee shop and run for shelter. When the rain clears, they resume their walk. The map visualizer reflects the environment in real-time (light/dark theme).
 
 #### 1. The Trigger (Who/What is moving?)
-Describe the **Agents** (Humans, Animals, Vehicles) and the **Surroundings** (Weather, Time).
-*Example: A citizen drops a pizza box into the smart-bin.*
+**Agents:** Multiple pedestrians walking randomly around City Hall  
+**Surroundings:** Weather system that cycles between sunny (20s) and rain (10s)  
+*Example: Alice walks randomly. A rain event is published. Alice immediately stops and seeks shelter.*
 
 #### 2. The Observer (What does the city see?)
-What **Sensor** picks up the information? 
-*Example: An infrared sensor inside the bin detects the height of the trash.*
+**Sensors:** MQTT message topics capturing:
+- Location updates from each pedestrian (published 1/sec)
+- Weather state changes (broadcast by weather controller)
+- Available cafes and shelters (published by map viewer)
+
+*Example: The system observes "persons/alice/location", "weather/status", and "cafes/locations"*
 
 #### 3. The Control Center (The Logic)
-How does the city "think" about this information?
-*Example: If the trash height is more than 80%, send a signal to the garbage department.*
+**Decision engine:** Each pedestrian subscribes to weather and cafe locations, then:
+- If sunny: execute random walk algorithm
+- If rain detected: state machine triggers, calculates distance to nearest cafe, generates waypoints
+- Destination reached: resume random walk on sunny transition
+
+*Example: Alice receives rain message → finds nearest cafe at 320m away → plans 10 waypoints → navigates autonomously*
 
 #### 4. The Response (What happens next?)
-What is the **Controller** that changes the city?
-*Example: A digital map in the garbage truck updates to show a "High Priority" pickup.*
+**Controllers:**
+- Pedestrians publish position updates (persons/{name}/location)
+- Map viewer receives all location updates and weather changes
+- Map visualizer updates markers and toggles basemap (light ↔ dark) based on weather
+- Visual feedback: sky color and theme change in real-time
+
+*Example: Sky turns dark, basemap switches to CartoDB DarkMatter, all person markers move toward nearest cafe.*
